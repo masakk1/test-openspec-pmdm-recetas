@@ -1,81 +1,93 @@
 package com.pmdm.recetas.ui.features.receta
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
-import com.pmdm.recetas.R
-import com.pmdm.recetas.ui.composables.buttonlike.ButtonLike
-import com.pmdm.recetas.ui.composables.buttonlike.ButtonLikeUiState
+import androidx.compose.material3.MaterialTheme
 
+/**
+ * Pantalla de recetas: un [HorizontalPager] de una receta por página dentro de un
+ * [Box] de altura máxima, con indicador de página debajo. Empieza en la página 0.
+ */
 @Composable
 fun Receta(recetaViewModel: RecetaViewModel = viewModel()) {
-    ElevatedCard(
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 6.dp
-        )
-    ) {
-        Column {
-            AsyncImage(
-                model = recetaViewModel.recetaUiState.urlPhoto,
-                contentDescription = recetaViewModel.recetaUiState.name,
-                contentScale = ContentScale.Crop,
+    val recetas = recetaViewModel.recetasUiState
+    val pagerState = rememberPagerState(pageCount = { recetas.size })
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        // Altura finita: un pager sin altura explícita no puede medir sus páginas.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 560.dp)
+        ) {
+            HorizontalPager(
+                state = pagerState,
                 modifier = Modifier
-                    .height(200.dp)
-                    .clip(shape = CardDefaults.shape)
-            )
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(8.dp)
-            ) {
-                Text(
-                    recetaViewModel.recetaUiState.name,
-                    style = MaterialTheme.typography.headlineSmall
+                    .fillMaxWidth()
+                    .testTag("pager_receta")
+            ) { pagina ->
+                CardRecipe(
+                    receta = recetas[pagina],
+                    onEvent = recetaViewModel::onRecetaEvent
                 )
-                Text(recetaViewModel.recetaUiState.description)
-
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(recetaViewModel.recetaUiState.chef)
-                    ButtonLike(
-                        liked = recetaViewModel.recetaUiState.liked,
-                        likes = recetaViewModel.recetaUiState.likes,
-                        onLiked = { recetaViewModel.onRecetaEvent(RecetaEvent.OnLiked) }
-                    )
-                }
             }
+        }
+        IndicadorDePagos(pagerState)
+    }
+}
+
+/**
+ * Indicador de página propio: una fila de marcadores a partir de
+ * [PagerState.pageCount] y [PagerState.currentPage], resaltando el actual.
+ */
+@Composable
+fun IndicadorDePagos(pagerState: PagerState, modifier: Modifier = Modifier) {
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    ) {
+        repeat(pagerState.pageCount) { pagina ->
+            val activa = pagina == pagerState.currentPage
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 4.dp)
+                    .size(if (activa) 12.dp else 8.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (activa) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outlineVariant
+                    )
+                    .testTag("punto_indicador_$pagina")
+                    // Accesibilidad y testabilidad: describe la página que representa.
+                    .semantics {
+                        contentDescription = "indicador pagina ${pagina + 1}" +
+                            if (activa) " activo" else ""
+                    }
+            )
         }
     }
 }
 
-@Composable
-@Preview(showBackground = true)
-fun RecetaPreview() {
-    Receta()
-}

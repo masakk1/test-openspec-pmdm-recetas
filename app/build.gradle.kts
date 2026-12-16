@@ -89,6 +89,9 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    // La BOM de Compose no se aplica a la configuración androidTest: se añade aquí para
+    // resolver androidx-ui-test-junit4 (sin versión propia en libs.versions.toml).
+    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)

@@ -3,6 +3,7 @@ package com.pmdm.recetas.ui.features.receta
 import com.pmdm.recetas.models.Receta
 
 data class RecetaUiState(
+    val id: Int = 0,
     val name: String = "Lorem ipsum",
     val description: String = "consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua",
     val chef: String = "Ut enim ad",
@@ -12,6 +13,7 @@ data class RecetaUiState(
 )
 
 fun RecetaUiState.toReceta() = Receta(
+    id = id,
     name = name,
     description = description,
     chef = chef,
@@ -21,6 +23,7 @@ fun RecetaUiState.toReceta() = Receta(
 )
 
 fun Receta.toRecetaUiState() = RecetaUiState(
+    id = id,
     name = name,
     description = description,
     chef = chef,

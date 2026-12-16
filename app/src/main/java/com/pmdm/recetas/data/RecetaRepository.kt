@@ -6,7 +6,12 @@ import com.pmdm.recetas.models.Receta
 class RecetaRepository {
     val dao = RecetaDaoMock()
 
-    fun get() = dao.get().toReceta()
-    fun updateReceta(recetaRemota: Receta) =
-        dao.updateReceta(recetaRemota.toRecetaMock())
+    /** Devuelve el catálogo completo de recetas. */
+    fun get(): List<Receta> = dao.get().map { it.toReceta() }
+
+    /**
+     * Actualiza la receta con el mismo id que [recetaRemota] y devuelve la receta resultante.
+     */
+    fun updateReceta(recetaRemota: Receta): Receta =
+        dao.updateReceta(recetaRemota.toRecetaMock()).toReceta()
 }
